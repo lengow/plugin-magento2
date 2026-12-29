@@ -97,10 +97,11 @@ class SecurityTest extends \PHPUnit\Framework\TestCase
             ['checkToken', 'checkIp'],
             [false, true]
         );
+
         $fixture->setPrivatePropertyValue($securityHelperMock3, ['configHelper'], [$configHelperMock], $this->_securityHelper);
-        $this->assertTrue(
+        $this->assertNotTrue(
             $securityHelperMock3->checkWebserviceAccess('bd30439b3d2ce0bc63ac59fe0eac2060'),
-            '[Test Check Webservice Access] Check return with invalid token authorisation but valid ip (Lengow access)'
+            '[Test Check Webservice Access] Check return with invalid token authorisation and valid ip while ip authorisation is disabled'
         );
         $securityHelperMock4 = $fixture->mockFunctions(
             $this->_securityHelper,
@@ -111,13 +112,19 @@ class SecurityTest extends \PHPUnit\Framework\TestCase
         $fixture->setPrivatePropertyValue($securityHelperMock4, ['configHelper'], [$configHelperMock2], $this->_securityHelper);
         $this->assertNotTrue(
             $securityHelperMock4->checkWebserviceAccess('bd30439b3d2ce0bc63ac59fe0eac2060'),
-            '[Test Check Webservice Access] Check return when ip authorisation is enable but not valid'
+            '[Test Check Webservice Access] Check return when ip authorisation is enabled and ip is invalid'
         );
         $securityHelperMock5 = $fixture->mockFunctions($this->_securityHelper, ['checkToken', 'checkIp'], [true, true]);
         $fixture->setPrivatePropertyValue($securityHelperMock5, ['configHelper'], [$configHelperMock2], $this->_securityHelper);
         $this->assertTrue(
             $securityHelperMock5->checkWebserviceAccess('bd30439b3d2ce0bc63ac59fe0eac2060'),
             '[Test Check Webservice Access] Check return when ip authorisation is enable and valid'
+        );
+        $securityHelperMock6 = $fixture->mockFunctions($this->_securityHelper, ['checkToken', 'checkIp'], [false, true]);
+        $fixture->setPrivatePropertyValue($securityHelperMock6, ['configHelper'], [$configHelperMock2], $this->_securityHelper);
+        $this->assertTrue(
+            $securityHelperMock6->checkWebserviceAccess('bd30439b3d2ce0bc63ac59fe0eac2060'),
+            '[Test Check Webservice Access] Check return when ip authorisation is enabled and token is invalid but ip is valid'
         );
     }
 
