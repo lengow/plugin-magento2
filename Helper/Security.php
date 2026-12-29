@@ -122,7 +122,7 @@ class Security extends AbstractHelper
     public function checkWebserviceAccess(string $token, int $storeId = 0): bool
     {
         if ((bool) $this->configHelper->get(ConfigHelper::AUTHORIZED_IP_ENABLED)) {
-            return $this->checkToken($token, $storeId) || $this->checkIp();
+            return $this->checkIp();
         }
 
         return $this->checkToken($token, $storeId);
