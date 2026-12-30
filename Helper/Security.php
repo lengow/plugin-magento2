@@ -37,8 +37,6 @@ class Security extends AbstractHelper
      * @var array lengow authorized ips
      */
     private $ipsLengow = [
-        '127.0.0.1',
-        '10.0.4.150',
         '46.19.183.204',
         '46.19.183.217',
         '46.19.183.218',
@@ -121,9 +119,39 @@ class Security extends AbstractHelper
      */
     public function checkWebserviceAccess(string $token, int $storeId = 0): bool
     {
-        return (!(bool) $this->configHelper->get(ConfigHelper::AUTHORIZED_IP_ENABLED)
-                && $this->checkToken($token, $storeId)
-        ) || $this->checkIp();
+        if ($this->isAuthorizedIpEnabled()) {
+            return $this->checkIp();
+        }
+
+        return $this->checkToken($token, $storeId);
+    }
+
+    /**
+     * Normalize ip authorization flag.
+     *
+     * @return bool
+     */
+    private function isAuthorizedIpEnabled(): bool
+    {
+        $rawValue = $this->configHelper->get(ConfigHelper::AUTHORIZED_IP_ENABLED);
+
+        if (is_bool($rawValue)) {
+            return $rawValue;
+        }
+
+        if (is_int($rawValue) || is_float($rawValue)) {
+            return (int) $rawValue === 1;
+        }
+
+        if (is_string($rawValue)) {
+            return in_array(
+                strtolower(trim($rawValue)),
+                ['1', 'true', 'yes', 'on'],
+                true
+            );
+        }
+
+        return false;
     }
 
     /**
