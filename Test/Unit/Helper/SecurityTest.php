@@ -126,6 +126,18 @@ class SecurityTest extends \PHPUnit\Framework\TestCase
             $securityHelperMock6->checkWebserviceAccess('bd30439b3d2ce0bc63ac59fe0eac2060'),
             '[Test Check Webservice Access] Check return when ip authorisation is enabled and token is invalid but ip is valid'
         );
+
+        $securityHelperMock7 = $fixture->mockFunctions(
+            $this->_securityHelper,
+            ['checkToken', 'checkIp'],
+            [true, false]
+        );
+        $configHelperMock3 = $fixture->mockFunctions($this->_configHelper, ['get'], ['0']);
+        $fixture->setPrivatePropertyValue($securityHelperMock7, ['configHelper'], [$configHelperMock3], $this->_securityHelper);
+        $this->assertTrue(
+            $securityHelperMock7->checkWebserviceAccess('bd30439b3d2ce0bc63ac59fe0eac2060'),
+            '[Test Check Webservice Access] Check return with token auth when ip authorisation is stored as string 0'
+        );
     }
 
     /**
